@@ -52,3 +52,8 @@ coverage/
 *.log
 .DS_Store
 Thumbs.db
+
+# WI-Sync runtime output
+.wisync-data/
+*.mp4
+*.wav
