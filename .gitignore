@@ -1,0 +1,54 @@
+# 로컬 환경변수와 인증 정보
+.env
+.env.*
+!/.env.example
+.envrc
+secrets/
+credentials.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+
+# 기업 원본 자료와 업로드 파일은 아래 경로에 보관
+data/raw/
+data/private/
+uploads/
+*.hwp
+*.hwpx
+
+# 로컬 SQLite 데이터와 트랜잭션 파일
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite*-journal
+*.sqlite*-shm
+*.sqlite*-wal
+
+# Python 가상환경과 테스트 캐시
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# 프론트엔드 의존성과 빌드 결과
+node_modules/
+frontend/dist/
+frontend/build/
+coverage/
+
+# 로컬 로그와 운영체제 임시 파일
+*.log
+.DS_Store
+Thumbs.db
