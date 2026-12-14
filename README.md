@@ -75,10 +75,11 @@ if (-not (Test-Path -LiteralPath .env)) {
 
 편집기로 `.env`를 열고 담당 기능에 필요한 항목의 등호 뒤에 값을 입력하세요.
 
-- `OPENAI_API_KEY` — 본인에게 발급된 OpenAI API 키
+- `OLLAMA_MODEL` — 승인된 사내 장비에 설치한 로컬 모델 태그
+- `OLLAMA_HOST`, `OLLAMA_NO_CLOUD` — 아래 로컬 서버 실행 절차에서 지정하는 Ollama 프로세스 설정
 - `DATABASE_URL` — 로컬 데이터베이스 연결 주소
 - `SECRET_KEY` — 개인 개발 환경에서 사용할 비밀키
-- `MQTT_USERNAME`, `MQTT_PASSWORD` — MQTT 브로커 접속 계정과 비밀번호
+- `MQTT_USERNAME`, `MQTT_PASSWORD` — 후속 장비 연동용 설정
 
 새 변수가 필요하면 `.env.example`에 `변수명=` 형식으로 빈 항목을 추가하고 PR에 용도를 적으세요. 팀원은 업데이트 후 기존 `.env`에 누락된 항목만 추가합니다.
 
@@ -93,6 +94,33 @@ git ls-files -- .env
 ```
 
 첫 명령은 두 경로에 적용된 제외 규칙을 보여 줍니다. 두 번째 명령의 출력이 비어 있어야 합니다. `.env`가 표시되면 커밋과 푸시를 멈추고 담당자와 추적 상태를 확인하세요.
+
+### 1주차 로컬 LLM 확인
+
+승인된 개발 장비에 Ollama를 설치하고 모델과 음성 자산을 준비합니다. 기업 자료는 준비가 끝난 뒤 불러옵니다. Windows에서 트레이의 Ollama가 이미 실행 중이면 종료하고, 아래 값을 지정한 터미널에서 서버를 시작합니다. 프로젝트의 `.env` 값은 별도로 실행된 Ollama에 자동 적용되지 않습니다.
+
+```powershell
+$env:OLLAMA_HOST = '127.0.0.1:11434'
+$env:OLLAMA_NO_CLOUD = '1'
+ollama serve
+```
+
+다른 터미널에서 같은 로컬 주소를 지정하고 승인된 모델을 준비합니다. 아래 태그는 동작 확인용 예시입니다. 운영 모델은 대상 장비에서 추출값과 초안의 품질, 처리 시간과 메모리 사용량을 비교해 선정합니다.
+
+```powershell
+$env:OLLAMA_HOST = '127.0.0.1:11434'
+ollama pull qwen3:1.7b
+ollama list
+```
+
+모델 준비 뒤 외부 접속이 차단된 조건에서 Ollama 버전과 예시 문장의 로컬 추론을 확인합니다. 로컬 추론에는 외부 API 키가 필요하지 않습니다. FastAPI 구현에서는 같은 장비의 루프백 주소로만 Ollama를 호출합니다.
+
+```powershell
+curl.exe --noproxy 127.0.0.1 --fail http://127.0.0.1:11434/api/version
+ollama run qwen3:1.7b '다음 문장을 한 문장으로 요약해줘. 작업을 마치면 작업대를 정리한다.'
+```
+
+공식 설치·설정과 검증 범위는 [Ollama Windows 문서](https://docs.ollama.com/windows), [로컬 설정 FAQ](https://docs.ollama.com/faq), [PRD](docs/PRD.md)를 참고하세요.
 
 ## 4. 작업 내용 커밋 및 업로드
 
@@ -168,7 +196,7 @@ GitHub 공식 PR 작성 가이드 — https://docs.github.com/en/pull-requests/h
 - [AGENTS.md](AGENTS.md) — 프로젝트 공통 개발 규칙
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — 폴더 구조와 역할
 - [docs/PROGRESS.md](docs/PROGRESS.md) — 진행 현황
-- [docs/PRD.md](docs/PRD.md) — 요구사항 작성 틀
+- [docs/PRD.md](docs/PRD.md) — 확정 1차 범위, 주차별 산출물 및 인수 기준
 
 ## 8. 팀 공통 주의사항
 
