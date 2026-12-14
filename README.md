@@ -61,6 +61,39 @@ git merge origin/main
 
 이 순서로 원격 담당 브랜치의 변경 사항을 받은 뒤 최신 `main`을 현재 브랜치에 반영합니다. 명령이 실패하거나 충돌이 생기면 다음 명령을 멈추고 `git status` 결과를 담당자와 공유하세요.
 
+### 개인 환경 설정과 Git 제외 규칙
+
+위 동기화를 마친 뒤 `WI-sync` 루트에서 설정합니다. 팀은 [`.env.example`](.env.example)에 환경변수 이름을 공유하고, 각자 로컬 `.env`에 실제 값을 입력합니다.
+
+**처음 설정할 때** Windows PowerShell에서 아래 명령을 실행하세요. 기존 `.env`가 있으면 그대로 유지합니다.
+
+```powershell
+if (-not (Test-Path -LiteralPath .env)) {
+    Copy-Item -LiteralPath .env.example -Destination .env
+}
+```
+
+편집기로 `.env`를 열고 담당 기능에 필요한 항목의 등호 뒤에 값을 입력하세요.
+
+- `OPENAI_API_KEY` — 본인에게 발급된 OpenAI API 키
+- `DATABASE_URL` — 로컬 데이터베이스 연결 주소
+- `SECRET_KEY` — 개인 개발 환경에서 사용할 비밀키
+- `MQTT_USERNAME`, `MQTT_PASSWORD` — MQTT 브로커 접속 계정과 비밀번호
+
+새 변수가 필요하면 `.env.example`에 `변수명=` 형식으로 빈 항목을 추가하고 PR에 용도를 적으세요. 팀원은 업데이트 후 기존 `.env`에 누락된 항목만 추가합니다.
+
+**커밋 전** [`.gitignore`](.gitignore)의 적용 범위를 확인하세요. Git은 이 규칙에 따라 새 파일을 자동으로 제외합니다. 이미 추적 중인 파일에는 적용되지 않습니다.
+
+- 기업 원본은 `data/raw/`, 비공개 자료는 `data/private/`, 업로드 파일은 `uploads/`에 보관하세요. 다른 경로의 PDF나 사진은 커밋 대상에 포함될 수 있습니다.
+- 로컬 SQLite DB, 인증서와 개인키, 가상환경, `node_modules/`도 제외 규칙에 포함됩니다.
+
+```bash
+git check-ignore -v -- .env data/raw/manual.pdf
+git ls-files -- .env
+```
+
+첫 명령은 두 경로에 적용된 제외 규칙을 보여 줍니다. 두 번째 명령의 출력이 비어 있어야 합니다. `.env`가 표시되면 커밋과 푸시를 멈추고 담당자와 추적 상태를 확인하세요.
+
 ## 4. 작업 내용 커밋 및 업로드
 
 아래는 프론트엔드 예시입니다. `git add`에는 이번 작업과 관련된 파일이나 폴더를 지정하고, 커밋 전에 변경 내용을 검토하세요.
@@ -68,6 +101,7 @@ git merge origin/main
 ```bash
 git status
 git add frontend/
+git diff --cached --name-only
 git diff --cached
 git commit -m "feat: 로그인 화면 구현"
 git push origin feature/frontend
@@ -127,7 +161,7 @@ GitHub 공식 PR 작성 가이드 — https://docs.github.com/en/pull-requests/h
 - 팀원이 리뷰하고 팀장이 확인한 뒤 `main`에 병합합니다. 담당 브랜치는 다음 작업을 위해 유지합니다.
 - 같은 브랜치에 여러 명이 푸시하면 열린 PR에 함께 포함됩니다. 작업 범위와 푸시 시점을 먼저 맞춰 주세요.
 
-전체 흐름 — 담당 브랜치 선택 → 최신 코드 반영 → 개발 및 테스트 → 변경 파일 선택 → 커밋 → 푸시 → PR 제출 → 리뷰 → 병합
+전체 흐름 — 담당 브랜치 선택 → 최신 코드 반영 → 개인 환경 설정 확인 → 개발 및 테스트 → 커밋 대상 검토 → 커밋 → 푸시 → PR 제출 → 리뷰 → 병합
 
 ## 7. 개발 전 읽을 문서
 
